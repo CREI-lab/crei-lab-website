@@ -121,16 +121,19 @@ const monthYear = date.toLocaleDateString('en-US', { month: 'long', year: 'numer
 
   .news-detail-lede {
     margin: 0;
-    max-width: 48rem;
     font-size: 1.0625rem;
     line-height: 1.65;
     color: var(--color-text);
+    text-align: justify;
+    hyphens: auto;
+    text-wrap: pretty;
   }
 
   .news-detail-body {
-    max-width: 48rem;
     margin-top: var(--space-4);
     line-height: 1.65;
+    text-align: justify;
+    hyphens: auto;
   }
 
   .news-hero {
