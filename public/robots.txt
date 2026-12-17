@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://crei-lab.github.io/crei-lab-website/sitemap-index.xml

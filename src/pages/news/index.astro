@@ -1,0 +1,143 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { sitePath } from '../../lib/paths';
+
+const items = (await getCollection('news')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+// Newest year first; items keep date order within each year.
+const years = [...new Set(items.map((item) => item.data.date.getUTCFullYear()))];
+const byYear = years.map((year) => ({
+  year,
+  items: items.filter((item) => item.data.date.getUTCFullYear() === year),
+}));
+
+const monthYear = (date: Date) =>
+  date.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<BaseLayout title="News" description="News and media features from the Climate Resilient and Equitable Infrastructure Lab.">
+  <section class="section">
+    <div class="wrap news">
+      <h1>News &amp; Media Features</h1>
+      {items.length === 0 && <p class="empty">No news items yet.</p>}
+
+      {byYear.map(({ year, items: yearItems }) => (
+        <section class="news-year" aria-labelledby={`news-${year}`}>
+          <h2 id={`news-${year}`}>{year}</h2>
+          <ul class="news-list">
+            {yearItems.map((item) => {
+              const { title, excerpt, category, source, url, date, image, imageAlt, imageCaption, imageWidth, imageHeight } = item.data;
+              return (
+                <li>
+                  <span class={`news-cat news-cat--${category.toLowerCase()}`}>[{category}]</span>{' '}
+                  <strong class="news-title">{title}</strong>. {excerpt}
+                  <span class="news-meta">
+                    {url ? <a href={url}>{source ?? 'Read the article'}</a> : source}
+                    <span class="news-date">{(url || source) && <span aria-hidden="true"> | </span>}<time datetime={date.toISOString().slice(0, 10)}>{monthYear(date)}</time></span>
+                  </span>
+                  {image && (
+                    <figure class="news-figure">
+                      <img
+                        src={sitePath(image)}
+                        alt={imageAlt ?? title}
+                        width={imageWidth}
+                        height={imageHeight}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      {imageCaption && <figcaption>{imageCaption}</figcaption>}
+                    </figure>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .news {
+    max-width: 60rem;
+  }
+
+  .news-year {
+    margin-top: var(--space-5, 1.5rem);
+  }
+
+  .news-year h2 {
+    margin: 0 0 var(--space-2, 0.5rem);
+    font-size: 1.35rem;
+  }
+
+  .news-list {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+
+  .news-list li {
+    margin: 0 0 0.35rem;
+    padding-left: 0.2rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .news-list li::marker {
+    color: var(--color-text-muted);
+  }
+
+  .news-title {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .news-meta {
+    color: var(--color-text-muted);
+  }
+
+  .news-date {
+    white-space: nowrap;
+  }
+
+  .news-meta::before {
+    content: ' | ';
+  }
+
+  .news-figure {
+    margin: 0.75rem 0 0.9rem;
+    max-width: 34rem;
+  }
+
+  .news-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius);
+    background: var(--color-sky);
+  }
+
+  .news-figure figcaption {
+    margin-top: 0.4rem;
+    color: var(--color-text-muted);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  /* Category labels; every color is at least 4.5:1 on white (WCAG AA for body text). */
+  .news-cat {
+    font-family: var(--font-ui, sans-serif);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .news-cat--grant { color: var(--news-grant); }
+  .news-cat--award { color: var(--news-award); }
+  .news-cat--publication { color: var(--news-publication); }
+  .news-cat--media { color: var(--news-media); }
+  .news-cat--conference { color: var(--news-conference); }
+  .news-cat--lab { color: var(--news-lab); }
+</style>
