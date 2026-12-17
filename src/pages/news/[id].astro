@@ -1,0 +1,184 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { sitePath } from '../../lib/paths';
+
+export async function getStaticPaths() {
+  const items = await getCollection('news');
+  return items
+    .filter((item) => item.data.photos.length > 0 || Boolean(item.body?.trim()))
+    .map((item) => ({ params: { id: item.id }, props: { item } }));
+}
+
+interface Props {
+  item: CollectionEntry<'news'>;
+}
+
+const { item } = Astro.props;
+const { title, excerpt, category, date, photos } = item.data;
+const { Content } = await render(item);
+const hasBody = Boolean(item.body?.trim());
+const [hero, ...gallery] = photos;
+
+const monthYear = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<BaseLayout title={title} description={excerpt}>
+  <section class="section">
+    <div class="wrap news-detail">
+      <nav class="crumb" aria-label="Breadcrumb">
+        <a href={sitePath('/news')}>News</a>
+        <span aria-hidden="true"> / </span>
+        <span aria-current="page">{title}</span>
+      </nav>
+
+      <header class="news-detail-head">
+        <p class="news-detail-meta">
+          <span class={`news-cat news-cat--${category.toLowerCase()}`}>[{category}]</span>
+          <span aria-hidden="true"> | </span>
+          <time datetime={date.toISOString().slice(0, 10)}>{monthYear}</time>
+        </p>
+        <h1>{title}</h1>
+        <p class="news-detail-lede">{excerpt}</p>
+      </header>
+
+      {hasBody && (
+        <div class="news-detail-body">
+          <Content />
+        </div>
+      )}
+
+      {hero && (
+        <figure class="news-hero">
+          <img
+            src={sitePath(hero.src)}
+            alt={hero.alt}
+            width={hero.width}
+            height={hero.height}
+            decoding="async"
+          />
+          {hero.caption && <figcaption>{hero.caption}</figcaption>}
+        </figure>
+      )}
+
+      {gallery.length > 0 && (
+        <section class="news-gallery-section" aria-labelledby="gallery-heading">
+          <h2 id="gallery-heading">Photos</h2>
+          <div class="news-gallery">
+            {gallery.map((photo) => (
+              <figure class="news-gallery-item">
+                <img
+                  src={sitePath(photo.src)}
+                  alt={photo.alt}
+                  width={photo.width}
+                  height={photo.height}
+                  loading="lazy"
+                  decoding="async"
+                />
+                {photo.caption && <figcaption>{photo.caption}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .news-detail {
+    max-width: 56rem;
+  }
+
+  .crumb {
+    margin-bottom: var(--space-5);
+    color: var(--color-text-muted);
+    font-family: var(--font-ui);
+    font-size: 0.8125rem;
+  }
+
+  .news-detail-head h1 {
+    margin: var(--space-2) 0 var(--space-4);
+  }
+
+  .news-detail-meta {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+  }
+
+  .news-cat {
+    font-family: var(--font-ui, sans-serif);
+    font-weight: 700;
+  }
+
+  .news-cat--grant { color: var(--news-grant); }
+  .news-cat--award { color: var(--news-award); }
+  .news-cat--publication { color: var(--news-publication); }
+  .news-cat--media { color: var(--news-media); }
+  .news-cat--conference { color: var(--news-conference); }
+  .news-cat--lab { color: var(--news-lab); }
+
+  .news-detail-lede {
+    margin: 0;
+    max-width: 48rem;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--color-text);
+  }
+
+  .news-detail-body {
+    max-width: 48rem;
+    margin-top: var(--space-4);
+    line-height: 1.65;
+  }
+
+  .news-hero {
+    margin: var(--space-6) 0 0;
+  }
+
+  .news-hero img,
+  .news-gallery-item img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius);
+    background: var(--color-sky);
+  }
+
+  .news-hero figcaption,
+  .news-gallery-item figcaption {
+    margin-top: 0.45rem;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .news-gallery-section {
+    margin-top: var(--space-7);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-rule);
+  }
+
+  .news-gallery-section h2 {
+    margin: 0 0 var(--space-5);
+    font-size: 1.35rem;
+  }
+
+  .news-gallery {
+    columns: 2;
+    column-gap: var(--space-5);
+  }
+
+  .news-gallery-item {
+    margin: 0 0 var(--space-5);
+    break-inside: avoid;
+  }
+
+  @media (max-width: 40rem) {
+    .news-gallery {
+      columns: 1;
+    }
+  }
+</style>

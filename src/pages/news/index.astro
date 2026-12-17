@@ -14,6 +14,9 @@ const byYear = years.map((year) => ({
 
 const monthYear = (date: Date) =>
   date.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+const hasDetailPage = (item: (typeof items)[number]) =>
+  item.data.photos.length > 0 || Boolean(item.body?.trim());
 ---
 
 <BaseLayout title="News" description="News and media features from the Climate Resilient and Equitable Infrastructure Lab.">
@@ -27,28 +30,18 @@ const monthYear = (date: Date) =>
           <h2 id={`news-${year}`}>{year}</h2>
           <ul class="news-list">
             {yearItems.map((item) => {
-              const { title, excerpt, category, source, url, date, image, imageAlt, imageCaption, imageWidth, imageHeight } = item.data;
+              const { title, excerpt, category, source, url, date } = item.data;
+              const detailHref = hasDetailPage(item) ? sitePath(`/news/${item.id}`) : undefined;
+              const href = url ?? detailHref;
+              const linkLabel = source ?? (detailHref ? 'Photos & highlights' : 'Read the article');
               return (
                 <li>
                   <span class={`news-cat news-cat--${category.toLowerCase()}`}>[{category}]</span>{' '}
                   <strong class="news-title">{title}</strong>. {excerpt}
                   <span class="news-meta">
-                    {url ? <a href={url}>{source ?? 'Read the article'}</a> : source}
-                    <span class="news-date">{(url || source) && <span aria-hidden="true"> | </span>}<time datetime={date.toISOString().slice(0, 10)}>{monthYear(date)}</time></span>
+                    {href ? <a href={href}>{linkLabel}</a> : source}
+                    <span class="news-date">{(href || source) && <span aria-hidden="true"> | </span>}<time datetime={date.toISOString().slice(0, 10)}>{monthYear(date)}</time></span>
                   </span>
-                  {image && (
-                    <figure class="news-figure">
-                      <img
-                        src={sitePath(image)}
-                        alt={imageAlt ?? title}
-                        width={imageWidth}
-                        height={imageHeight}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                      {imageCaption && <figcaption>{imageCaption}</figcaption>}
-                    </figure>
-                  )}
                 </li>
               );
             })}
@@ -104,27 +97,6 @@ const monthYear = (date: Date) =>
 
   .news-meta::before {
     content: ' | ';
-  }
-
-  .news-figure {
-    margin: 0.75rem 0 0.9rem;
-    max-width: 34rem;
-  }
-
-  .news-figure img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border: 1px solid var(--color-rule);
-    border-radius: var(--radius);
-    background: var(--color-sky);
-  }
-
-  .news-figure figcaption {
-    margin-top: 0.4rem;
-    color: var(--color-text-muted);
-    font-size: 0.8125rem;
-    line-height: 1.45;
   }
 
   /* Category labels; every color is at least 4.5:1 on white (WCAG AA for body text). */

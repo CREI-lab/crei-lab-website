@@ -107,11 +107,17 @@ const news = defineCollection({
     category: z.enum(['Grant', 'Award', 'Publication', 'Media', 'Conference', 'Lab']).default('Lab'),
     source: z.string().optional(),
     url: z.string().url().optional(),
-    image: z.string().optional(),
-    imageAlt: z.string().optional(),
-    imageCaption: z.string().optional(),
-    imageWidth: z.number().optional(),
-    imageHeight: z.number().optional(),
+    photos: z
+      .array(
+        z.object({
+          src: z.string(),
+          alt: z.string(),
+          caption: z.string().optional(),
+          width: z.number(),
+          height: z.number(),
+        }),
+      )
+      .default([]),
   }),
 });
 
