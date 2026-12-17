@@ -28,7 +28,7 @@ const meta = [funder, role, lead && `Led by ${lead}`, periodOf(project), isOngoi
 
 <BaseLayout title={project.data.short ?? title} description={summary}>
   <section class="section">
-    <div class="wrap" style="max-width: 56rem;">
+    <div class="wrap">
       <p class="kicker"><a href={sitePath('/projects')}>Projects</a></p>
       <h1>{title}</h1>
       <p class="project-detail-meta">{meta}</p>

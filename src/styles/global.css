@@ -138,7 +138,6 @@ p {
 }
 
 .lede {
-  max-width: 52rem;
   font-family: var(--font-display);
   font-weight: 400;
   color: var(--color-text-muted);
